@@ -115,6 +115,11 @@ form.stack-f label{display:grid;gap:5px;font-weight:700;font-size:14px}
 .past{padding:0;margin:0;list-style:none}
 .past li{padding:10px 0;border-bottom:2px dashed var(--track)}
 .past .t{font:800 15px/1.2 Unbounded,sans-serif}
+.perfil-top{display:flex;align-items:center;gap:16px;margin:30px 0 16px}
+.cat.lg{width:84px;height:84px}.cat.lg .face{font-size:24px;box-shadow:4px 4px 0 #111}.cat.lg .ears{top:-18px;height:34px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hr{border:0;border-top:2px dashed var(--track);margin:18px 0}
+.conta .link{color:var(--ink);font-weight:700}
 footer{padding:0 0 40px;color:var(--soft);font-size:13px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.marquee div{animation:none}.runner{transition:none}html{scroll-behavior:auto}}
@@ -124,7 +129,7 @@ footer{padding:0 0 40px;color:var(--soft);font-size:13px}
 <div class="wrap">
  <nav class="nav">
   <div class="logo"><svg width="30" height="27" viewBox="0 0 22 20" aria-hidden="true"><path d="M2 19V3l5 5h8l5-5v16z" fill="#ff3e9a" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>literacats</div>
-  <div class="conta"><span id="ola"></span><button id="btnConta">Entrar</button></div>
+  <div class="conta"><button class="link" id="ola" hidden></button><button id="btnConta">Entrar</button></div>
  </nav>
 </div>
 <div class="marquee" aria-hidden="true"><div id="mq"></div></div>
@@ -176,6 +181,20 @@ footer{padding:0 0 40px;color:var(--soft);font-size:13px}
       </form>
       <p class="small"><button type="button" class="link" id="irEntrar">Já tenho PIN</button></p>
      </div>
+    </div>
+    <div class="box panel" id="painelPerfil" hidden>
+     <h2>Meu perfil</h2>
+     <div class="perfil-top"><span id="pfAvatar"></span>
+      <div class="btns"><label class="foto" id="pfFotoLbl">Pôr foto<input type="file" accept="image/*" id="pfFoto" aria-label="Minha foto"></label><button type="button" class="link" id="pfSemFoto">Tirar foto</button></div>
+     </div>
+     <form class="stack-f" id="fPerfil">
+      <label>Apelido<input id="pfApelido" required maxlength="24" autocomplete="username"></label>
+      <label>Novo PIN <span class="small">(deixe vazio para manter o atual)</span><input id="pfPin" type="password" inputmode="numeric" autocomplete="new-password" pattern="\d{4,6}"></label>
+      <div class="btns"><button>Salvar perfil</button><button type="button" class="ghost" id="pfFechar">Fechar</button></div>
+     </form>
+     <hr class="hr">
+     <div class="btns"><button type="button" class="link" id="pfSairConta">Sair deste aparelho</button><button type="button" class="link" id="pfSairCorrida">Sair da corrida</button></div>
+     <div class="confirm" id="pfConf" hidden><span class="small">Sair da corrida? Seu progresso e sua foto somem.</span><button type="button" class="pink" id="pfSim">Sair</button><button type="button" class="ghost" id="pfNao">Voltar</button></div>
     </div>
     <div class="box panel" id="painelLivro" hidden>
      <h2>Livro do mês</h2>
@@ -259,7 +278,7 @@ function renderLivro(){
  const n=leitoras.length;
  $('squad').innerHTML=n?`<span class="stack">${leitoras.slice(0,6).map(r=>gato(r,'xs')).join('')}</span><span>${n===1?'1 leitora na corrida':n+' leitoras na corrida'}</span>`:'';
  $('btnLivro').hidden=!eu()||!L;
- const me=eu();$('ola').textContent=me?'oi, '+me.apelido:'';$('btnConta').textContent=me?'Sair':'Entrar';$('btnConta').className=me?'ghost':'';
+ const me=eu();$('ola').hidden=!me;$('ola').textContent=me?'meu perfil':'';$('btnConta').textContent=me?'Sair':'Entrar';$('btnConta').className=me?'ghost':'';
  const frase=(L?L.titulo+' ✦ ':'')+'corrida dos leitores ✦ literacats ✦ quem chega primeiro no fim? ✦ ';
  $('mq').innerHTML=`<span>${esc(frase.repeat(3))}</span><span>${esc(frase.repeat(3))}</span>`;
 }
@@ -286,10 +305,6 @@ function renderLista(){
     <input class="n" type="number" min="0" inputmode="numeric" value="${esc(r.valor??0)}" aria-label="Meu progresso">
     <select aria-label="Unidade">${opt('pag','página',r.tipo==='pct'?'pct':'pag')}${opt('pct','%',r.tipo)}</select>
     <button data-a="salvar">Salvar</button><button class="ghost" data-a="cancelar">Cancelar</button>
-    <label class="foto">${okFoto(r.foto)?'Trocar foto':'Pôr foto'}<input type="file" accept="image/*" data-a="foto" aria-label="Minha foto"></label>
-    ${okFoto(r.foto)?'<button class="link" data-a="semFoto">Tirar foto</button>':''}
-    <button class="link" data-a="remover">Sair da corrida</button>
-    <div class="confirm" hidden><span class="small">Sair da corrida? Seu progresso some.</span><button class="pink" data-a="removerSim">Sair</button><button class="ghost" data-a="removerNao">Voltar</button></div>
    </div>`;
   else if(meu)ctl=`<div class="edit"><button data-a="editar">Atualizar meu progresso</button></div>`;
   else if(adm)ctl=`<div class="edit"><button class="link" data-a="pinNovo">Trocar PIN</button><button class="link" data-a="remover">Tirar da corrida</button>
@@ -308,7 +323,16 @@ function renderEstante(){
 function renderConta(){
  $('lQuem').innerHTML='<option value="">Escolha seu nome</option>'+leitoras.slice().sort((a,b)=>a.apelido.localeCompare(b.apelido)).map(r=>`<option value="${esc(r.id)}">${esc(r.apelido)}</option>`).join('');
 }
-function render(){renderLivro();renderPista();renderLista();renderEstante();
+function renderPerfil(){
+ const me=eu(),p=$('painelPerfil');if(!me){p.hidden=true;return}
+ if(p.hidden)return;
+ $('pfAvatar').innerHTML=gato(me,'lg');
+ $('pfFotoLbl').firstChild.textContent=okFoto(me.foto)?'Trocar foto':'Pôr foto';
+ $('pfSemFoto').hidden=!okFoto(me.foto);
+}
+function abrirPerfil(){const me=eu();if(!me)return;const p=$('painelPerfil');p.hidden=false;
+ $('pfApelido').value=me.apelido;$('pfPin').value='';$('pfConf').hidden=true;renderPerfil();p.scrollIntoView({behavior:'smooth',block:'center'})}
+function render(){renderLivro();renderPerfil();renderPista();renderLista();renderEstante();
  const pl=$('painelLivro');pl.hidden=!eu()||(!!livro&&!pl.dataset.open);$('trocaBox').hidden=!livro;
  if(eu())$('painelConta').hidden=true;
  if(document.activeElement!==$('lQuem'))renderConta();
@@ -340,8 +364,7 @@ $('lista').addEventListener('click',async ev=>{
  if(a==='pinNovo'){const c=row.querySelector('[data-c="pin"]');c.hidden=false;c.querySelector('input').focus();return}
  if(a==='pinSim'){const v=row.querySelector('[data-c="pin"] input').value;if(await acao('resetpin',{alvo:id,novoPin:v}))status(`PIN de ${r.apelido} trocado. Avise a ela.`);return}
  if(a==='removerSim'){editando=null;const saiu=mine(r);if(await acao('remover',{alvo:id})&&saiu)salvarSessao(null);render();return}
- if(a==='semFoto'){await acao('semfoto');return}
- if(a==='salvar'){
+  if(a==='salvar'){
   const valor=Math.max(0,Number(row.querySelector('input.n').value)||0),tipo=row.querySelector('select').value;
   if(tipo==='pag'&&!(Number(livro?.paginas)>0)){status('Falta o total de páginas do livro. Preencha em Editar livro ou marque em %.');return}
   editando=null;
@@ -354,13 +377,25 @@ async function reduzir(file){
  const m=Math.min(bmp.width,bmp.height);c.getContext('2d').drawImage(bmp,(bmp.width-m)/2,(bmp.height-m)/2,m,m,0,0,S,S);
  return await new Promise(res=>c.toBlob(res,'image/jpeg',.85));
 }
-$('lista').addEventListener('change',async ev=>{
- const inp=ev.target;if(inp.dataset.a!=='foto'||!inp.files?.[0]||!sessao)return;
+$('pfFoto').addEventListener('change',async ev=>{
+ const inp=ev.target;if(!inp.files?.[0]||!sessao)return;
  status('Enviando a foto…');
  try{const f=new FormData();f.append('id',sessao.id);f.append('pin',sessao.pin);f.append('arquivo',await reduzir(inp.files[0]),'foto.jpg');
   aplicar(await api('foto',f));status('Foto atualizada.')}
  catch(e){status(e.message||'Não deu para enviar essa foto. Tente uma imagem JPG ou PNG.')}
+ inp.value='';
 });
+$('pfSemFoto').addEventListener('click',()=>acao('semfoto'));
+$('ola').addEventListener('click',()=>{const p=$('painelPerfil');if(p.hidden)abrirPerfil();else p.hidden=true});
+$('pfFechar').addEventListener('click',()=>{$('painelPerfil').hidden=true});
+$('fPerfil').addEventListener('submit',async ev=>{ev.preventDefault();
+ const novo=$('pfPin').value.trim();
+ if(await acao('perfil',{apelido:$('pfApelido').value,novoPin:novo||undefined})){if(novo)salvarSessao({id:sessao.id,pin:novo});$('pfPin').value='';status('Perfil salvo.')}
+});
+$('pfSairConta').addEventListener('click',()=>{salvarSessao(null);editando=null;$('painelPerfil').hidden=true;render();status('Você saiu deste aparelho.')});
+$('pfSairCorrida').addEventListener('click',()=>{$('pfConf').hidden=false});
+$('pfNao').addEventListener('click',()=>{$('pfConf').hidden=true});
+$('pfSim').addEventListener('click',async()=>{if(await acao('remover',{alvo:sessao.id})){salvarSessao(null);$('painelPerfil').hidden=true;render()}});
 
 function abrirLivro(){const p=$('painelLivro');p.dataset.open='1';p.hidden=false;
  $('lt').value=livro?.titulo||'';$('la').value=livro?.autor||'';$('le').value=livro?.editora||'';$('ly').value=livro?.ano||'';

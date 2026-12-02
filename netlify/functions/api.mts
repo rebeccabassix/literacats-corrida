@@ -147,6 +147,18 @@ export default async (req: Request, context: Context) => {
         eu.tipo = tipo; eu.valor = inteiro(b.valor, tipo === "pct" ? 100 : 100000); eu.atualizado = Date.now(); return null
       }
       case "semfoto": eu.foto = null; return null
+      case "perfil": {
+        const apelido = texto(b.apelido, 24)
+        if (!apelido) return erro("Escreva um apelido")
+        if (e.leitoras.some((l) => l.id !== eu.id && l.apelido.toLowerCase() === apelido.toLowerCase())) return erro("Já tem alguém com esse apelido")
+        eu.apelido = apelido
+        if (b.novoPin) {
+          const pin = String(b.novoPin)
+          if (!/^\d{4,6}$/.test(pin)) return erro("O PIN precisa ter de 4 a 6 números")
+          Object.assign(eu, novoPin(pin))
+        }
+        return null
+      }
       case "livro": {
         const titulo = texto(b.titulo, 120)
         if (!titulo) return erro("Escreva o título")
