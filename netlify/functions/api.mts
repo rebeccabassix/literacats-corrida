@@ -6,12 +6,16 @@ type Leitora = {
   id: string; apelido: string; cor: string; valor: number; tipo: "pag" | "cap" | "pct"
   atualizado: number; foto?: string | null; salt: string; hash: string; admin?: boolean
 }
-type Livro = { titulo: string; autor: string; paginas: number; capitulos: number }
+type Livro = { titulo: string; autor: string; paginas: number; capitulos: number; editora?: string; ano?: number; capa?: string }
 type Estado = { livro: Livro | null; leitoras: Leitora[]; estante: { titulo: string; autor: string; fim: number; primeira: string }[] }
 
 const CORES = ["#ff5d73", "#7b5cff", "#13a89e", "#f08a24", "#2f80ed", "#c2409b", "#5a8f29", "#d14b2f"]
 const INICIAL: Estado = {
-  livro: { titulo: "Os delírios de Natal de Becky Bloom", autor: "Sophie Kinsella", paginas: 0, capitulos: 0 },
+  livro: {
+    titulo: "Os delírios de Natal de Becky Bloom", autor: "Sophie Kinsella", paginas: 480, capitulos: 0,
+    editora: "Record", ano: 2019,
+    capa: "https://cdn.shopify.com/s/files/1/0722/9197/5420/files/83f18d292185d89a4ac80bf9c13030ab.jpg?v=1778320400",
+  },
   leitoras: [], estante: [],
 }
 
@@ -39,7 +43,14 @@ const publico = (e: Estado) => ({
 async function ler(): Promise<{ estado: Estado; etag?: string }> {
   const r = await dados().getWithMetadata("estado", { type: "json" })
   if (r === null) return { estado: structuredClone(INICIAL) }
-  return { estado: r.data as Estado, etag: r.etag }
+  const estado = r.data as Estado
+  // Completa o livro inicial salvo antes de a capa e a editora existirem.
+  const L = estado.livro, I = INICIAL.livro!
+  if (L && L.titulo === I.titulo && !L.capa) {
+    L.capa = I.capa; L.editora = L.editora || I.editora; L.ano = L.ano || I.ano
+    if (!L.paginas) L.paginas = I.paginas
+  }
+  return { estado, etag: r.etag }
 }
 
 // Aplica uma mudança com proteção contra escritas simultâneas (até 4 tentativas).
@@ -139,7 +150,12 @@ export default async (req: Request, context: Context) => {
       case "livro": {
         const titulo = texto(b.titulo, 120)
         if (!titulo) return erro("Escreva o título")
-        e.livro = { titulo, autor: texto(b.autor, 80), paginas: inteiro(b.paginas, 10000), capitulos: inteiro(b.capitulos, 2000) }
+        const capa = texto(b.capa, 500)
+        e.livro = {
+          titulo, autor: texto(b.autor, 80), paginas: inteiro(b.paginas, 10000), capitulos: inteiro(b.capitulos, 2000),
+          editora: texto(b.editora, 60), ano: inteiro(b.ano, 2100) || undefined,
+          capa: /^https:\/\/[^\s"'<>]+$/.test(capa) ? capa : "",
+        }
         return null
       }
       case "trocar": {
