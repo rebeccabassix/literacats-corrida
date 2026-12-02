@@ -443,14 +443,20 @@ let confeteRaf=0;
 function confete(){
  const c=$('confete'),ctx=c.getContext('2d'),W=c.width=innerWidth*devicePixelRatio,H=c.height=innerHeight*devicePixelRatio,d=devicePixelRatio;
  const cores=['#c6ff3d','#ff3e9a','#4d5bff','#ffd400','#c9b8ff','#ff9f5a'];
- const ps=Array.from({length:170},()=>({x:Math.random()*W,y:-Math.random()*H*.8,vx:(Math.random()-.5)*3*d,vy:(2+Math.random()*3)*d,r:Math.random()*6.3,vr:(Math.random()-.5)*.3,s:(6+Math.random()*8)*d,c:cores[Math.random()*cores.length|0],t:Math.random()<.25}));
- const desenha=()=>{ctx.clearRect(0,0,W,H);for(const p of ps){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.strokeStyle='#111';ctx.lineWidth=1.5*d;
-  if(p.t){ctx.beginPath();ctx.moveTo(-p.s/2,p.s/2);ctx.lineTo(0,-p.s/2);ctx.lineTo(p.s/2,p.s/2);ctx.closePath();ctx.fill();ctx.stroke()}
-  else{ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);ctx.strokeRect(-p.s/2,-p.s/4,p.s,p.s/2)}ctx.restore()}};
+ const ps=Array.from({length:70},()=>({x:Math.random()*W,y:-Math.random()*H*.9,vx:(Math.random()-.5)*2*d,vy:(1.6+Math.random()*2.4)*d,r:(Math.random()-.5)*1.2,vr:(Math.random()-.5)*.06,s:(16+Math.random()*16)*d,c:cores[Math.random()*cores.length|0]}));
+ const gatinho=(p)=>{const s=p.s,lw=Math.max(1.5,s/14);ctx.lineWidth=lw;ctx.strokeStyle='#111';ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.fillStyle=p.c;ctx.beginPath();ctx.moveTo(-s*.42,-s*.12);ctx.lineTo(-s*.48,-s*.62);ctx.lineTo(-s*.1,-s*.38);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(s*.42,-s*.12);ctx.lineTo(s*.48,-s*.62);ctx.lineTo(s*.1,-s*.38);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.arc(0,0,s*.45,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.lineWidth=lw*.9;ctx.beginPath();ctx.arc(-s*.16,-s*.02,s*.08,Math.PI*1.1,Math.PI*1.9);ctx.moveTo(s*.24,-s*.02);ctx.arc(s*.16,-s*.02,s*.08,Math.PI*1.1,Math.PI*1.9);ctx.stroke();
+  ctx.fillStyle='#ff3e9a';ctx.globalAlpha=.45;ctx.beginPath();ctx.ellipse(-s*.27,s*.12,s*.08,s*.05,0,0,Math.PI*2);ctx.ellipse(s*.27,s*.12,s*.08,s*.05,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+  ctx.fillStyle='#111';ctx.beginPath();ctx.moveTo(-s*.05,s*.08);ctx.lineTo(s*.05,s*.08);ctx.lineTo(0,s*.14);ctx.closePath();ctx.fill();
+  ctx.lineWidth=lw*.6;ctx.beginPath();ctx.moveTo(-s*.3,s*.1);ctx.lineTo(-s*.62,s*.05);ctx.moveTo(-s*.3,s*.18);ctx.lineTo(-s*.62,s*.22);ctx.moveTo(s*.3,s*.1);ctx.lineTo(s*.62,s*.05);ctx.moveTo(s*.3,s*.18);ctx.lineTo(s*.62,s*.22);ctx.stroke()};
+ const desenha=()=>{ctx.clearRect(0,0,W,H);for(const p of ps){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);gatinho(p);ctx.restore()}};
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ps.forEach(p=>p.y=Math.random()*H);desenha();return}
  const t0=performance.now();cancelAnimationFrame(confeteRaf);
- const passo=t=>{for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.vy+=.04*d;p.r+=p.vr;if(t-t0<2600&&p.y>H){p.y=-20;p.vy=(2+Math.random()*3)*d}}
-  desenha();if(ps.some(p=>p.y<H+40))confeteRaf=requestAnimationFrame(passo)};
+ const passo=t=>{for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.vy+=.025*d;p.r+=p.vr;if(t-t0<2600&&p.y>H+40){p.y=-40;p.vy=(1.6+Math.random()*2.4)*d}}
+  desenha();if(ps.some(p=>p.y<H+60))confeteRaf=requestAnimationFrame(passo)};
  confeteRaf=requestAnimationFrame(passo);
 }
 function renderEstante(){
