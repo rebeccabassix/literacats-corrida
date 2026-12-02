@@ -186,10 +186,7 @@ footer{padding:0 0 40px;color:var(--soft);font-size:13px}
        <label>Editora<input id="le" maxlength="60"></label>
        <label>Ano<input id="ly" type="number" min="0" max="2100" inputmode="numeric"></label>
       </div>
-      <div class="two">
-       <label>Páginas<input id="lp" type="number" min="0" inputmode="numeric"></label>
-       <label>Capítulos<input id="lc" type="number" min="0" inputmode="numeric"></label>
-      </div>
+      <label>Páginas<input id="lp" type="number" min="0" inputmode="numeric"></label>
       <label>Link da imagem da capa<input id="lk" type="url" maxlength="500" placeholder="https://…"></label>
       <p class="small" style="margin:0">Na página do livro, clique com o botão direito na capa e use "Copiar endereço da imagem".</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><button>Salvar livro</button><button type="button" class="ghost" id="cancLivro">Cancelar</button></div>
@@ -254,7 +251,7 @@ function renderLivro(){
  $('titulo').textContent=L?L.titulo:(carregou?'Escolham o próximo livro':'Carregando…');
  $('autor').textContent=L?(L.autor||''):(eu()?'Preencha o livro no painel ao lado.':'');
  const ch=[];if(L?.editora)ch.push(L.editora+(L.ano?' · '+L.ano:''));else if(L?.ano)ch.push(String(L.ano));
- if(L?.paginas)ch.push(L.paginas+' páginas');if(L?.capitulos)ch.push(L.capitulos+' capítulos');
+ if(L?.paginas)ch.push(L.paginas+' páginas');
  $('chips').innerHTML=ch.map(c=>`<span class="chip">${esc(c)}</span>`).join('');
  const cv=$('cover');
  if(L&&okUrl(L.capa)){cv.innerHTML=`<img src="${esc(L.capa)}" alt="Capa de ${esc(L.titulo)}">`;cv.querySelector('img').onerror=()=>{cv.textContent=L.titulo}}
@@ -287,7 +284,7 @@ function renderLista(){
   let ctl='';
   if(meu&&ed)ctl=`<div class="edit">
     <input class="n" type="number" min="0" inputmode="numeric" value="${esc(r.valor??0)}" aria-label="Meu progresso">
-    <select aria-label="Unidade">${opt('pag','página',r.tipo)}${opt('cap','capítulo',r.tipo)}${opt('pct','%',r.tipo)}</select>
+    <select aria-label="Unidade">${opt('pag','página',r.tipo==='pct'?'pct':'pag')}${opt('pct','%',r.tipo)}</select>
     <button data-a="salvar">Salvar</button><button class="ghost" data-a="cancelar">Cancelar</button>
     <label class="foto">${okFoto(r.foto)?'Trocar foto':'Pôr foto'}<input type="file" accept="image/*" data-a="foto" aria-label="Minha foto"></label>
     ${okFoto(r.foto)?'<button class="link" data-a="semFoto">Tirar foto</button>':''}
@@ -346,7 +343,7 @@ $('lista').addEventListener('click',async ev=>{
  if(a==='semFoto'){await acao('semfoto');return}
  if(a==='salvar'){
   const valor=Math.max(0,Number(row.querySelector('input.n').value)||0),tipo=row.querySelector('select').value;
-  if(tipo!=='pct'&&!(Number(tipo==='cap'?livro?.capitulos:livro?.paginas)>0)){status(`Falta o total de ${tipo==='cap'?'capítulos':'páginas'} do livro. Preencha em Editar livro.`);return}
+  if(tipo==='pag'&&!(Number(livro?.paginas)>0)){status('Falta o total de páginas do livro. Preencha em Editar livro ou marque em %.');return}
   editando=null;
   if(valor!==Number(r.valor)||tipo!==r.tipo)await acao('progresso',{valor,tipo});else renderLista();
  }
@@ -367,12 +364,12 @@ $('lista').addEventListener('change',async ev=>{
 
 function abrirLivro(){const p=$('painelLivro');p.dataset.open='1';p.hidden=false;
  $('lt').value=livro?.titulo||'';$('la').value=livro?.autor||'';$('le').value=livro?.editora||'';$('ly').value=livro?.ano||'';
- $('lp').value=livro?.paginas||'';$('lc').value=livro?.capitulos||'';$('lk').value=livro?.capa||'';
+ $('lp').value=livro?.paginas||'';$('lk').value=livro?.capa||'';
  p.scrollIntoView({behavior:'smooth',block:'center'});$('lt').focus({preventScroll:true})}
 $('btnLivro').addEventListener('click',abrirLivro);
 $('cancLivro').addEventListener('click',()=>{delete $('painelLivro').dataset.open;render()});
 $('fLivro').addEventListener('submit',async ev=>{ev.preventDefault();delete $('painelLivro').dataset.open;
- await acao('livro',{titulo:$('lt').value,autor:$('la').value,editora:$('le').value,ano:$('ly').value,paginas:$('lp').value,capitulos:$('lc').value,capa:$('lk').value.trim()})});
+ await acao('livro',{titulo:$('lt').value,autor:$('la').value,editora:$('le').value,ano:$('ly').value,paginas:$('lp').value,capa:$('lk').value.trim()})});
 $('btnTroca').addEventListener('click',()=>{$('trocaConf').hidden=false});
 $('trocaNao').addEventListener('click',()=>{$('trocaConf').hidden=true});
 $('trocaSim').addEventListener('click',async()=>{$('trocaConf').hidden=true;if(await acao('trocar'))abrirLivro()});

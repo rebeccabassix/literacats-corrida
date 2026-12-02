@@ -14,7 +14,7 @@ const INICIAL: Estado = {
   livro: {
     titulo: "Os delírios de Natal de Becky Bloom", autor: "Sophie Kinsella", paginas: 480, capitulos: 0,
     editora: "Record", ano: 2019,
-    capa: "https://cdn.shopify.com/s/files/1/0722/9197/5420/files/83f18d292185d89a4ac80bf9c13030ab.jpg?v=1778320400",
+    capa: "https://cdn.shopify.com/s/files/1/0722/9197/5420/files/83f18d292185d89a4ac80bf9c13030ab_60e2f89e-1eda-45fe-b3fa-214d067d0629.jpg?v=1784776858",
   },
   leitoras: [], estante: [],
 }
@@ -46,7 +46,7 @@ async function ler(): Promise<{ estado: Estado; etag?: string }> {
   const estado = r.data as Estado
   // Completa o livro inicial salvo antes de a capa e a editora existirem.
   const L = estado.livro, I = INICIAL.livro!
-  if (L && L.titulo === I.titulo && !L.capa) {
+  if (L && L.titulo === I.titulo && (!L.capa || L.capa === "https://cdn.shopify.com/s/files/1/0722/9197/5420/files/83f18d292185d89a4ac80bf9c13030ab.jpg?v=1778320400")) {
     L.capa = I.capa; L.editora = L.editora || I.editora; L.ano = L.ano || I.ano
     if (!L.paginas) L.paginas = I.paginas
   }
@@ -123,7 +123,7 @@ export default async (req: Request, context: Context) => {
       if (e.leitoras.some((l) => l.apelido.toLowerCase() === apelido.toLowerCase())) return erro("Já tem alguém com esse apelido")
       const usadas = new Set(e.leitoras.map((l) => l.cor))
       const cor = CORES.find((c) => !usadas.has(c)) || CORES[e.leitoras.length % CORES.length]
-      const tipo = e.livro?.paginas ? "pag" : e.livro?.capitulos ? "cap" : "pct"
+      const tipo = e.livro?.paginas ? "pag" : "pct"
       e.leitoras.push({ id, apelido, cor, valor: 0, tipo, atualizado: Date.now(), foto: null, ...novoPin(pin), admin: e.leitoras.length === 0 })
       return null
     })
@@ -143,7 +143,7 @@ export default async (req: Request, context: Context) => {
     if (!eu) return erro("Nome ou PIN incorretos", 401)
     switch (rota) {
       case "progresso": {
-        const tipo = ["pag", "cap", "pct"].includes(b.tipo) ? b.tipo : "pag"
+        const tipo = b.tipo === "pct" ? "pct" : "pag"
         eu.tipo = tipo; eu.valor = inteiro(b.valor, tipo === "pct" ? 100 : 100000); eu.atualizado = Date.now(); return null
       }
       case "semfoto": eu.foto = null; return null
@@ -152,7 +152,7 @@ export default async (req: Request, context: Context) => {
         if (!titulo) return erro("Escreva o título")
         const capa = texto(b.capa, 500)
         e.livro = {
-          titulo, autor: texto(b.autor, 80), paginas: inteiro(b.paginas, 10000), capitulos: inteiro(b.capitulos, 2000),
+          titulo, autor: texto(b.autor, 80), paginas: inteiro(b.paginas, 10000), capitulos: 0,
           editora: texto(b.editora, 60), ano: inteiro(b.ano, 2100) || undefined,
           capa: /^https:\/\/[^\s"'<>]+$/.test(capa) ? capa : "",
         }
