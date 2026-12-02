@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Corrida dos leitores · Literacats</title>
+<title>Corrida das leitoras · Literacats</title>
 <meta name="description" content="Onde cada leitora do Literacats está no livro do mês.">
 <meta name="theme-color" content="#c6ff3d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20'%3E%3Cpath d='M2 19V3l5 5h8l5-5v16z' fill='%23ff3e9a' stroke='%23111' stroke-width='1.5'/%3E%3C/svg%3E">
@@ -221,7 +221,7 @@ footer{padding:0 0 40px;color:var(--soft);font-size:13px}
     </div>
    </aside>
   </div>
-  <footer>Literacats · a página atualiza sozinha a cada 20 segundos.</footer>
+  <footer>© <span id="ano">2026</span> Rebecca Bassi. Todos os direitos reservados.<br>Criada por Rebecca Bassi para as leitoras do Literacats. A página atualiza sozinha a cada 20 segundos.</footer>
  </div>
 </main>
 
@@ -279,7 +279,7 @@ function renderLivro(){
  $('squad').innerHTML=n?`<span class="stack">${leitoras.slice(0,6).map(r=>gato(r,'xs')).join('')}</span><span>${n===1?'1 leitora na corrida':n+' leitoras na corrida'}</span>`:'';
  $('btnLivro').hidden=!eu()||!L;
  const me=eu();$('ola').hidden=!me;$('ola').textContent=me?'meu perfil':'';$('btnConta').textContent=me?'Sair':'Entrar';$('btnConta').className=me?'ghost':'';
- const frase=(L?L.titulo+' ✦ ':'')+'corrida dos leitores ✦ literacats ✦ quem chega primeiro no fim? ✦ ';
+ const frase=(L?L.titulo+' ✦ ':'')+'corrida das leitoras ✦ literacats ✦ quem chega primeiro no fim? ✦ ';
  $('mq').innerHTML=`<span>${esc(frase.repeat(3))}</span><span>${esc(frase.repeat(3))}</span>`;
 }
 function renderPista(){
@@ -413,6 +413,7 @@ async function atualizar(){
  try{const d=await api('estado');if(!editando)aplicar(d);else{livro=d.livro;estante=d.estante;leitoras=d.leitoras;renderPista();renderEstante()}}
  catch(e){if(!carregou)status('A corrida não carregou. Confira a internet e recarregue a página.')}
 }
+$('ano').textContent=new Date().getFullYear();
 atualizar();setInterval(()=>{if(!document.hidden)atualizar()},20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)atualizar()});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(renderPista,150)});
