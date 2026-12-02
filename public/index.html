@@ -149,7 +149,8 @@ form.stack-f label{display:grid;gap:5px;font-weight:700;font-size:14px}
 .mini:nth-child(3n+1){transform:rotate(-1.2deg)}.mini:nth-child(3n+2){transform:rotate(1deg)}
 .mini.meu{background:color-mix(in srgb,var(--lav) 45%,var(--card))}
 .mini .bar{width:100%}
-.gatinho{position:relative;width:96px;height:100px;margin-top:-4px}
+.gatinho{position:relative;display:inline-block;width:96px;height:100px;margin-top:-4px}
+#festaGato .gatinho{width:130px;height:136px}
 .gatinho svg{width:100%;height:100%;overflow:visible}
 .gatinho .foto-mini{position:absolute;right:-6px;bottom:2px;width:34px;height:34px;border-radius:50%;border:2.5px solid #111;object-fit:cover;background:#fff;box-shadow:2px 2px 0 #111}
 .mini:nth-child(even) .gatinho svg{transform:scaleX(-1)}
@@ -424,16 +425,18 @@ function renderLista(){
 let festaFila=[],festaAtiva=false;
 function festasVistas(){try{return JSON.parse(localStorage.getItem('literacats-festas')||'[]')}catch(e){return[]}}
 function checarFesta(){
- if(!livro)return;const vistas=festasVistas(),{top}=classificar();
- top.forEach((r,i)=>{const k=livro.titulo+'|'+r.id;if(!vistas.includes(k)&&!festaFila.some(f=>f.k===k))festaFila.push({k,r,n:i+1})});
+ if(!livro)return;const vistas=festasVistas();
+ leitoras.filter(r=>pct(r)>=100).sort((a,b)=>terminouEm(a)-terminouEm(b)).forEach((r,i)=>{const k=livro.titulo+'|'+r.id;if(!vistas.includes(k)&&!festaFila.some(f=>f.k===k))festaFila.push({k,r,n:i+1})});
  if(!festaAtiva)proximaFesta();
 }
 function proximaFesta(){
  const f=festaFila.shift();if(!f){festaAtiva=false;return}festaAtiva=true;
- const lugares=['1º lugar','2º lugar','3º lugar'];
- $('festaLugar').textContent=lugares[f.n-1];$('festaGato').innerHTML=`<span class="av">${gato(f.r,'lg')}${MEDALHA(f.n)}</span>`;
+ const lugares=['1º lugar','2º lugar','3º lugar'],podio=f.n<=3;
+ $('festaLugar').textContent=podio?lugares[f.n-1]:'livro terminado';
+ $('festaGato').innerHTML=podio?`<span class="av">${gato(f.r,'lg')}${MEDALHA(f.n)}</span>`:gatinho(f.r);
  $('festaT').textContent=mine(f.r)?'Você terminou!':f.r.apelido+' terminou!';
- $('festaTxt').textContent=(mine(f.r)?'Você subiu':f.r.apelido+' subiu')+' no pódio em '+lugares[f.n-1]+' de '+livro.titulo+'.';
+ $('festaTxt').textContent=podio?(mine(f.r)?'Você subiu':f.r.apelido+' subiu')+' no pódio em '+lugares[f.n-1]+' de '+livro.titulo+'.'
+  :(mine(f.r)?'Você chegou':f.r.apelido+' chegou')+' ao fim de '+livro.titulo+'. Mais uma gatinha leitora!';
  $('festa').hidden=false;$('festaOk').focus();confete();
  try{const v=festasVistas();v.push(f.k);localStorage.setItem('literacats-festas',JSON.stringify(v.slice(-200)))}catch(e){}
 }
