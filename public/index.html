@@ -120,9 +120,53 @@ form.stack-f label{display:grid;gap:5px;font-weight:700;font-size:14px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .hr{border:0;border-top:2px dashed var(--track);margin:18px 0}
 .conta .link{color:var(--ink);font-weight:700}
+/* pódio */
+.podio-sec{padding-top:clamp(32px,5vw,56px)}
+.podio-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.podio-head h2{margin:0}
+.podio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,22px);align-items:end;margin-top:34px}
+.lugar{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.lugar .quem{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 4px 12px;position:relative}
+.lugar .nome{font:800 clamp(13px,1.7vw,17px)/1.15 Unbounded,sans-serif;overflow-wrap:anywhere}
+.lugar .det{font-size:13px;font-weight:700;color:var(--soft)}
+.lugar .det.fim{color:#111;background:var(--lime);border:2px solid #111;border-radius:99px;padding:3px 10px}
+.degrau{width:100%;border:2.5px solid var(--line);border-radius:16px 16px 0 0;border-bottom-width:0;display:grid;place-items:center;
+ font:900 clamp(30px,5vw,54px)/1 Unbounded,sans-serif;color:#111;box-shadow:6px 0 0 var(--shadow);position:relative;overflow:hidden}
+.degrau::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.22) 0 10px,transparent 10px 20px)}
+.l1 .degrau{height:clamp(120px,15vw,170px);background:var(--sun)}
+.l2 .degrau{height:clamp(90px,11vw,125px);background:var(--lav)}
+.l3 .degrau{height:clamp(66px,8vw,92px);background:#ff9f5a}
+.podio-base{height:16px;border:2.5px solid var(--line);border-radius:0 0 14px 14px;background:var(--card);box-shadow:6px 6px 0 var(--shadow)}
+.av{position:relative;display:inline-block}
+.medalha{position:absolute;right:-16px;bottom:-12px;z-index:4;transform:rotate(12deg)}
+.prov .cat{opacity:.55;filter:grayscale(.3)}
+.prov .degrau{background-image:none;border-style:dashed}
+.vaga{width:56px;height:56px;border:2.5px dashed var(--soft);border-radius:50%;display:grid;place-items:center;font-weight:800;color:var(--soft)}
+.cat.md{width:64px;height:64px}.cat.md .face{font-size:19px}.cat.md .ears{top:-14px;height:28px}
+.lugar .edit{margin-top:10px;justify-content:center}
+.mencao{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.mini{padding:18px 12px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;position:relative}
+.mini:nth-child(3n+1){transform:rotate(-1.2deg)}.mini:nth-child(3n+2){transform:rotate(1deg)}
+.mini.meu{background:color-mix(in srgb,var(--lav) 45%,var(--card))}
+.mini .bar{width:100%}
+.mini .edit{justify-content:center;gap:2px}
+.mini .edit .link{font-size:13px;height:32px}
+.meu-prog{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px;padding:14px;border:2.5px dashed var(--line);border-radius:16px;background:color-mix(in srgb,var(--lav) 30%,transparent)}
+.meu-prog strong{font:800 14px/1.2 Unbounded,sans-serif;margin-right:auto}
+.fita{position:absolute;top:-12px;left:50%;transform:translateX(-50%) rotate(-3deg);font:800 10px/1 Unbounded,sans-serif;background:var(--pink);color:#fff;border:2px solid #111;padding:5px 8px;border-radius:6px;white-space:nowrap}
+@media(max-width:600px){.podio{gap:8px}.cat.md{width:52px;height:52px}.medalha{width:28px;height:36px;right:-12px}.lugar .nome{font-size:12px}}
+
+/* comemoração */
+.festa{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(3px);padding:16px}
+.festa canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.festa-card{position:relative;max-width:420px;width:100%;padding:44px 24px 24px;text-align:center;animation:pula .6s cubic-bezier(.2,1.6,.4,1)}
+.festa-card h2{font-size:clamp(24px,5vw,32px);margin:14px 0 6px}
+.festa-card p{margin:0 0 18px;color:var(--soft);font-weight:500}
+.festa-card .sticker{position:absolute;top:-16px;left:50%;transform:translateX(-50%) rotate(-4deg);font-size:14px;padding:10px 16px;background:var(--sun)}
+@keyframes pula{from{transform:scale(.6) rotate(-6deg);opacity:0}}
 footer{padding:0 0 40px;color:var(--soft);font-size:13px}
 [hidden]{display:none!important}
-@media(prefers-reduced-motion:reduce){.marquee div{animation:none}.runner{transition:none}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){.festa-card{animation:none}.marquee div{animation:none}.runner{transition:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -151,14 +195,28 @@ footer{padding:0 0 40px;color:var(--soft);font-size:13px}
    <div class="pista-head"><h2 id="hTrack">Onde cada uma está</h2><span class="small" id="resumo"></span></div>
    <div class="race"><div class="lanes" id="lanes"></div><div class="road"></div></div>
    <div class="ends"><span>largada</span><span>fim!</span></div>
+   <form class="meu-prog" id="meuProg" hidden>
+    <strong id="mpTxt">Meu progresso</strong>
+    <input class="n" id="mpValor" type="number" min="0" inputmode="numeric" aria-label="Meu progresso">
+    <select id="mpTipo" aria-label="Unidade"><option value="pag">página</option><option value="pct">%</option></select>
+    <button>Salvar</button>
+   </form>
    <p class="empty" id="vazio" hidden>Ninguém entrou na corrida ainda. Clique em Entrar e seja a primeira.</p>
    <p class="status" id="status" role="status"></p>
   </section>
 
+  <div id="quadro">
+  <section class="podio-sec" aria-labelledby="hPodio">
+   <div class="podio-head"><h2 id="hPodio">Pódio</h2><span class="small" id="podioNota"></span></div>
+   <div class="podio" id="podio"></div>
+   <div class="podio-base"></div>
+  </section>
+
   <div class="grid">
    <section aria-labelledby="hRank">
-    <h2 id="hRank">Classificação</h2>
-    <div id="lista"></div>
+    <h2 id="hRank">Gatinhas de menção honrosa</h2>
+    <p class="small" id="mencaoNota" style="margin-top:-8px"></p>
+    <div class="mencao" id="lista"></div>
    </section>
    <aside>
     <div class="box panel" id="painelConta" hidden>
@@ -221,9 +279,15 @@ footer{padding:0 0 40px;color:var(--soft);font-size:13px}
     </div>
    </aside>
   </div>
+  </div>
   <footer>© <span id="ano">2026</span> Rebecca Bassi. Todos os direitos reservados.<br>Criada por Rebecca Bassi para as leitoras do Literacats. A página atualiza sozinha a cada 20 segundos.</footer>
  </div>
 </main>
+
+<div class="festa" id="festa" hidden role="dialog" aria-modal="true" aria-labelledby="festaT">
+ <canvas id="confete" aria-hidden="true"></canvas>
+ <div class="box festa-card"><span class="sticker" id="festaLugar">1º lugar</span><div id="festaGato"></div><h2 id="festaT"></h2><p id="festaTxt"></p><button class="pink" id="festaOk">Eba!</button></div>
+</div>
 
 <script>
 {
@@ -243,7 +307,7 @@ async function api(rota,corpo){
  return d;
 }
 const status=t=>{$('status').textContent=t};
-function aplicar(d){livro=d.livro;leitoras=d.leitoras||[];estante=d.estante||[];carregou=true;if(sessao&&!eu())salvarSessao(null);render()}
+function aplicar(d){livro=d.livro;leitoras=d.leitoras||[];estante=d.estante||[];carregou=true;if(sessao&&!eu())salvarSessao(null);render();checarFesta()}
 async function acao(rota,extra){
  try{aplicar(await api(rota,{id:sessao.id,pin:sessao.pin,...extra}));status('');return true}
  catch(e){status(e.message);if(e.status===401){salvarSessao(null);render()}return false}
@@ -294,31 +358,80 @@ function renderPista(){
  $('resumo').textContent=rs.length?(fim?`${fim} já ${fim===1?'terminou':'terminaram'}`:`média do grupo: ${Math.round(rs.reduce((a,r)=>a+pct(r),0)/rs.length)}%`):'';
 }
 const opt=(v,t,c)=>`<option value="${v}"${c===v?' selected':''}>${t}</option>`;
-function renderLista(){
- const rs=ordenadas(),adm=souAdmin();
- if(!rs.length){$('lista').innerHTML=`<p class="small">${carregou?'A classificação aparece quando alguém entrar na corrida.':'Carregando…'}</p>`;return}
- $('lista').innerHTML=rs.map((r,i)=>{
-  const p=pct(r),meu=mine(r),ed=editando===r.id;
-  const quando=r.atualizado?new Date(r.atualizado).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}):'';
-  let ctl='';
-  if(meu&&ed)ctl=`<div class="edit">
-    <input class="n" type="number" min="0" inputmode="numeric" value="${esc(r.valor??0)}" aria-label="Meu progresso">
-    <select aria-label="Unidade">${opt('pag','página',r.tipo==='pct'?'pct':'pag')}${opt('pct','%',r.tipo)}</select>
-    <button data-a="salvar">Salvar</button><button class="ghost" data-a="cancelar">Cancelar</button>
-   </div>`;
-  else if(meu)ctl=`<div class="edit"><button data-a="editar">Atualizar meu progresso</button></div>`;
-  else if(adm)ctl=`<div class="edit"><button class="link" data-a="pinNovo">Trocar PIN</button><button class="link" data-a="remover">Tirar da corrida</button>
+function controles(r){
+ if(mine(r)||!souAdmin())return '';
+ return `<div class="edit"><button class="link" data-a="pinNovo">Trocar PIN</button><button class="link" data-a="remover">Tirar</button>
     <div class="confirm" hidden data-c="pin"><input class="n" type="password" inputmode="numeric" placeholder="novo PIN" aria-label="Novo PIN de ${esc(r.apelido)}"><button data-a="pinSim">Salvar PIN</button><button class="ghost" data-a="fechar">Voltar</button></div>
     <div class="confirm" hidden data-c="rem"><span class="small">Tirar ${esc(r.apelido)} da corrida?</span><button class="pink" data-a="removerSim">Tirar</button><button class="ghost" data-a="fechar">Voltar</button></div></div>`;
-  return `<div class="box row${meu?' meu':''}" data-id="${esc(r.id)}">
-   <span class="pos">${i+1}</span>
-   <div><div class="who">${gato(r,'sm')}
-    <div style="flex:1"><span class="name">${esc(r.apelido)}${meu?' (você)':''}</span>${r.admin?' <span class="small">· organizadora</span>':''}<br><span class="small">${esc(rotulo(r))}${quando?' · '+esc(quando):''}</span>
-    <div class="bar"><b style="width:${p}%;background-color:${esc(r.cor)}"></b></div></div></div></div>
-   <span class="pct">${Math.round(p)}%</span>${ctl}</div>`}).join('');
+}
+function renderMeuProg(){
+ const me=eu(),f=$('meuProg');f.hidden=!me||!livro;if(f.hidden)return;
+ $('mpTxt').textContent='Meu progresso: '+rotulo(me);
+ if(!f.contains(document.activeElement)){$('mpValor').value=me.valor??0;$('mpTipo').value=me.tipo==='pct'?'pct':'pag'}
+}
+const terminouEm=r=>r.terminou||r.atualizado||0;
+function classificar(){
+ const fin=leitoras.filter(r=>pct(r)>=100).sort((a,b)=>terminouEm(a)-terminouEm(b));
+ const top=fin.slice(0,3);
+ const resto=ordenadas().filter(r=>!top.includes(r));
+ const prov=resto.slice(0,3-top.length).filter(r=>pct(r)>0);
+ return {top,prov,mencao:resto.filter(r=>!prov.includes(r))};
+}
+const MEDALHA=n=>`<svg class="medalha" width="34" height="44" viewBox="0 0 34 44" aria-hidden="true"><path d="M8 1h7l3 14h-7zM26 1h-7l-3 14h7z" fill="${['#ff3e9a','#4d5bff','#13a89e'][n-1]}" stroke="#111" stroke-width="2"/><circle cx="17" cy="28" r="13" fill="${['#ffd400','#dcd6f0','#ff9f5a'][n-1]}" stroke="#111" stroke-width="2.5"/><text x="17" y="33.5" text-anchor="middle" font-family="Unbounded,sans-serif" font-weight="900" font-size="14" fill="#111">${n}</text></svg>`;
+function renderLista(){
+ const {top,prov,mencao}=classificar(),vagas=[...top,...prov];
+ const lugar=n=>{const r=vagas[n-1];
+  if(!r)return `<div class="lugar l${n}"><div class="quem"><span class="vaga">?</span><span class="det">vaga aberta</span></div><div class="degrau">${n}º</div></div>`;
+  const p=!top.includes(r);
+  return `<div class="lugar l${n}${p?' prov':''}" data-id="${esc(r.id)}"><div class="quem"><span class="av">${gato(r,n===1?'lg':'md')}${p?'':MEDALHA(n)}</span>
+   <span class="nome">${esc(r.apelido)}${mine(r)?' (você)':''}</span>
+   <span class="det${p?'':' fim'}">${p?esc(rotulo(r))+' · por enquanto':'terminou!'}</span></div><div class="degrau">${n}º</div></div>`};
+ $('podio').innerHTML=carregou?[2,1,3].map(lugar).join(''):'';
+ $('podioNota').textContent=top.length===3?'pódio fechado!':top.length?`${3-top.length} ${3-top.length===1?'vaga aberta':'vagas abertas'}`:'quem terminar primeiro sobe no pódio';
+ $('mencaoNota').textContent=mencao.length?'Ainda lendo, e todas merecem carinho.':'';
+ if(!leitoras.length){$('lista').innerHTML=`<p class="small">${carregou?'Quando alguém entrar na corrida, aparece aqui.':'Carregando…'}</p>`;return}
+ if(!mencao.length){$('lista').innerHTML='<p class="small">Todo mundo está no pódio.</p>';return}
+ $('lista').innerHTML=mencao.map(r=>{const v=pct(r);
+  return `<div class="box mini${mine(r)?' meu':''}" data-id="${esc(r.id)}">${mine(r)?'<span class="fita">você</span>':''}${gato(r,'sm')}
+   <span class="name">${esc(r.apelido)}</span><span class="small">${r.tipo==='pct'?Math.round(v)+'%':esc(rotulo(r))+' · '+Math.round(v)+'%'}</span>
+   <div class="bar"><b style="width:${v}%;background-color:${esc(r.cor)}"></b></div>${controles(r)}</div>`}).join('');
+}
+
+/* comemoração */
+let festaFila=[],festaAtiva=false;
+function festasVistas(){try{return JSON.parse(localStorage.getItem('literacats-festas')||'[]')}catch(e){return[]}}
+function checarFesta(){
+ if(!livro)return;const vistas=festasVistas(),{top}=classificar();
+ top.forEach((r,i)=>{const k=livro.titulo+'|'+r.id;if(!vistas.includes(k)&&!festaFila.some(f=>f.k===k))festaFila.push({k,r,n:i+1})});
+ if(!festaAtiva)proximaFesta();
+}
+function proximaFesta(){
+ const f=festaFila.shift();if(!f){festaAtiva=false;return}festaAtiva=true;
+ const lugares=['1º lugar','2º lugar','3º lugar'];
+ $('festaLugar').textContent=lugares[f.n-1];$('festaGato').innerHTML=`<span class="av">${gato(f.r,'lg')}${MEDALHA(f.n)}</span>`;
+ $('festaT').textContent=mine(f.r)?'Você terminou!':f.r.apelido+' terminou!';
+ $('festaTxt').textContent=(mine(f.r)?'Você subiu':f.r.apelido+' subiu')+' no pódio em '+lugares[f.n-1]+' de '+livro.titulo+'.';
+ $('festa').hidden=false;$('festaOk').focus();confete();
+ try{const v=festasVistas();v.push(f.k);localStorage.setItem('literacats-festas',JSON.stringify(v.slice(-200)))}catch(e){}
+}
+$('festaOk').addEventListener('click',()=>{$('festa').hidden=true;cancelAnimationFrame(confeteRaf);proximaFesta()});
+$('festa').addEventListener('keydown',ev=>{if(ev.key==='Escape')$('festaOk').click()});
+let confeteRaf=0;
+function confete(){
+ const c=$('confete'),ctx=c.getContext('2d'),W=c.width=innerWidth*devicePixelRatio,H=c.height=innerHeight*devicePixelRatio,d=devicePixelRatio;
+ const cores=['#c6ff3d','#ff3e9a','#4d5bff','#ffd400','#c9b8ff','#ff9f5a'];
+ const ps=Array.from({length:170},()=>({x:Math.random()*W,y:-Math.random()*H*.8,vx:(Math.random()-.5)*3*d,vy:(2+Math.random()*3)*d,r:Math.random()*6.3,vr:(Math.random()-.5)*.3,s:(6+Math.random()*8)*d,c:cores[Math.random()*cores.length|0],t:Math.random()<.25}));
+ const desenha=()=>{ctx.clearRect(0,0,W,H);for(const p of ps){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.strokeStyle='#111';ctx.lineWidth=1.5*d;
+  if(p.t){ctx.beginPath();ctx.moveTo(-p.s/2,p.s/2);ctx.lineTo(0,-p.s/2);ctx.lineTo(p.s/2,p.s/2);ctx.closePath();ctx.fill();ctx.stroke()}
+  else{ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);ctx.strokeRect(-p.s/2,-p.s/4,p.s,p.s/2)}ctx.restore()}};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){ps.forEach(p=>p.y=Math.random()*H);desenha();return}
+ const t0=performance.now();cancelAnimationFrame(confeteRaf);
+ const passo=t=>{for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.vy+=.04*d;p.r+=p.vr;if(t-t0<2600&&p.y>H){p.y=-20;p.vy=(2+Math.random()*3)*d}}
+  desenha();if(ps.some(p=>p.y<H+40))confeteRaf=requestAnimationFrame(passo)};
+ confeteRaf=requestAnimationFrame(passo);
 }
 function renderEstante(){
- $('estante').innerHTML=estante.length?estante.map(b=>`<li><span class="t">${esc(b.titulo)}</span><br><span class="small">${esc(b.autor||'')}${b.fim?' · '+esc(new Date(b.fim).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})):''}${b.primeira?' · primeira a terminar: '+esc(b.primeira):''}</span></li>`).join(''):'<li class="small">Os livros terminados aparecem aqui.</li>';
+ $('estante').innerHTML=estante.length?estante.map(b=>`<li><span class="t">${esc(b.titulo)}</span><br><span class="small">${esc(b.autor||'')}${b.fim?' · '+esc(new Date(b.fim).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})):''}${b.podio&&b.podio.length?' · pódio: '+esc(b.podio.join(', ')):(b.primeira?' · primeira a terminar: '+esc(b.primeira):'')}</span></li>`).join(''):'<li class="small">Os livros terminados aparecem aqui.</li>';
 }
 function renderConta(){
  $('lQuem').innerHTML='<option value="">Escolha seu nome</option>'+leitoras.slice().sort((a,b)=>a.apelido.localeCompare(b.apelido)).map(r=>`<option value="${esc(r.id)}">${esc(r.apelido)}</option>`).join('');
@@ -332,7 +445,7 @@ function renderPerfil(){
 }
 function abrirPerfil(){const me=eu();if(!me)return;const p=$('painelPerfil');p.hidden=false;
  $('pfApelido').value=me.apelido;$('pfPin').value='';$('pfConf').hidden=true;renderPerfil();p.scrollIntoView({behavior:'smooth',block:'center'})}
-function render(){renderLivro();renderPerfil();renderPista();renderLista();renderEstante();
+function render(){renderLivro();renderPerfil();renderPista();renderMeuProg();renderLista();renderEstante();
  const pl=$('painelLivro');pl.hidden=!eu()||(!!livro&&!pl.dataset.open);$('trocaBox').hidden=!livro;
  if(eu())$('painelConta').hidden=true;
  if(document.activeElement!==$('lQuem'))renderConta();
@@ -354,10 +467,15 @@ $('fNova').addEventListener('submit',async ev=>{ev.preventDefault();
  try{const d=await api('entrar',{apelido,pin});salvarSessao({id:d.eu,pin});$('nApelido').value='';$('nPin').value='';aplicar(d);status('Pronto, você está na corrida!')}catch(e){status(e.message)}
 });
 
-$('lista').addEventListener('click',async ev=>{
- const b=ev.target.closest('button');if(!b)return;const row=b.closest('.row'),id=row.dataset.id,a=b.dataset.a;
+$('meuProg').addEventListener('submit',async ev=>{ev.preventDefault();const me=eu();if(!me)return;
+ const valor=Math.max(0,Number($('mpValor').value)||0),tipo=$('mpTipo').value;
+ if(tipo==='pag'&&!(Number(livro?.paginas)>0)){status('Falta o total de páginas do livro. Preencha em Editar livro ou marque em %.');return}
+ if(valor!==Number(me.valor)||tipo!==(me.tipo==='pct'?'pct':'pag')){if(await acao('progresso',{valor,tipo}))status('Progresso salvo!');document.activeElement.blur();renderMeuProg()}
+});
+$('quadro').addEventListener('click',async ev=>{
+ const b=ev.target.closest('button');if(!b)return;const row=b.closest('[data-id]');if(!row)return;const id=row.dataset.id,a=b.dataset.a;
  const r=leitoras.find(x=>x.id===id);if(!r)return;
- if(a==='editar'){editando=id;renderLista();$('lista').querySelector('.meu input.n')?.focus();return}
+ if(a==='editar'){editando=id;renderLista();$('quadro').querySelector(`[data-id="${CSS.escape(id)}"] input.n`)?.focus();return}
  if(a==='cancelar'){editando=null;renderLista();return}
  if(a==='fechar'||a==='removerNao'){b.closest('.confirm').hidden=true;return}
  if(a==='remover'){(row.querySelector('[data-c="rem"]')||row.querySelector('.confirm')).hidden=false;return}
@@ -371,7 +489,7 @@ $('lista').addEventListener('click',async ev=>{
   if(valor!==Number(r.valor)||tipo!==r.tipo)await acao('progresso',{valor,tipo});else renderLista();
  }
 });
-$('lista').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('.meu input.n')){ev.preventDefault();ev.target.closest('.row').querySelector('[data-a="salvar"]').click()}});
+$('quadro').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('input.n')&&ev.target.closest('[data-id]')?.querySelector('[data-a="salvar"]')){ev.preventDefault();ev.target.closest('[data-id]').querySelector('[data-a="salvar"]').click()}});
 async function reduzir(file){
  const bmp=await createImageBitmap(file),S=320,c=document.createElement('canvas');c.width=c.height=S;
  const m=Math.min(bmp.width,bmp.height);c.getContext('2d').drawImage(bmp,(bmp.width-m)/2,(bmp.height-m)/2,m,m,0,0,S,S);

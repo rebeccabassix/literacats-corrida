@@ -4,10 +4,10 @@ import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto"
 
 type Leitora = {
   id: string; apelido: string; cor: string; valor: number; tipo: "pag" | "cap" | "pct"
-  atualizado: number; foto?: string | null; salt: string; hash: string; admin?: boolean
+  atualizado: number; foto?: string | null; salt: string; hash: string; admin?: boolean; terminou?: number | null
 }
 type Livro = { titulo: string; autor: string; paginas: number; capitulos: number; editora?: string; ano?: number; capa?: string }
-type Estado = { livro: Livro | null; leitoras: Leitora[]; estante: { titulo: string; autor: string; fim: number; primeira: string }[] }
+type Estado = { livro: Livro | null; leitoras: Leitora[]; estante: { titulo: string; autor: string; fim: number; primeira: string; podio?: string[] }[] }
 
 const CORES = ["#ff5d73", "#7b5cff", "#13a89e", "#f08a24", "#2f80ed", "#c2409b", "#5a8f29", "#d14b2f"]
 const INICIAL: Estado = {
@@ -66,6 +66,9 @@ async function mudar(fn: (e: Estado) => Response | null): Promise<Response> {
   }
   return erro("Muita gente salvando ao mesmo tempo. Tente de novo.", 409)
 }
+
+const pctDe = (l: Leitora, livro: Livro | null) =>
+  l.tipo === "pct" ? l.valor : (livro?.paginas ? (l.valor / livro.paginas) * 100 : 0)
 
 const quem = (e: Estado, id: unknown, pin: unknown) => {
   const l = e.leitoras.find((x) => x.id === id)
@@ -144,7 +147,10 @@ export default async (req: Request, context: Context) => {
     switch (rota) {
       case "progresso": {
         const tipo = b.tipo === "pct" ? "pct" : "pag"
-        eu.tipo = tipo; eu.valor = inteiro(b.valor, tipo === "pct" ? 100 : 100000); eu.atualizado = Date.now(); return null
+        eu.tipo = tipo; eu.valor = inteiro(b.valor, tipo === "pct" ? 100 : 100000); eu.atualizado = Date.now()
+        // Guarda a hora em que terminou, que decide a ordem do pódio.
+        if (pctDe(eu, e.livro) >= 100) { if (!eu.terminou) eu.terminou = Date.now() } else eu.terminou = null
+        return null
       }
       case "semfoto": eu.foto = null; return null
       case "perfil": {
@@ -172,11 +178,11 @@ export default async (req: Request, context: Context) => {
       }
       case "trocar": {
         if (!e.livro) return erro("Não há livro para guardar")
-        const pct = (l: Leitora) => l.tipo === "pct" ? l.valor : (l.tipo === "cap" ? (e.livro!.capitulos ? l.valor / e.livro!.capitulos * 100 : 0) : (e.livro!.paginas ? l.valor / e.livro!.paginas * 100 : 0))
-        const primeira = e.leitoras.filter((l) => pct(l) >= 100).sort((a, c) => a.atualizado - c.atualizado)[0]
-        e.estante.unshift({ titulo: e.livro.titulo, autor: e.livro.autor, fim: Date.now(), primeira: primeira?.apelido || "" })
+        const podio = e.leitoras.filter((l) => pctDe(l, e.livro) >= 100)
+          .sort((a, c) => (a.terminou || a.atualizado) - (c.terminou || c.atualizado)).slice(0, 3).map((l) => l.apelido)
+        e.estante.unshift({ titulo: e.livro.titulo, autor: e.livro.autor, fim: Date.now(), primeira: podio[0] || "", podio })
         e.estante = e.estante.slice(0, 60)
-        e.leitoras.forEach((l) => { l.valor = 0; l.atualizado = Date.now() })
+        e.leitoras.forEach((l) => { l.valor = 0; l.terminou = null; l.atualizado = Date.now() })
         e.livro = null
         return null
       }
